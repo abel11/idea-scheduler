@@ -17,7 +17,9 @@ A local TypeScript web app that connects to your Google Calendar, suggests open 
    - APIs & Services → OAuth consent screen.
    - Choose **External**, fill in app name and your email.
    - Add your Google account under **Test users** (required while app is in Testing mode).
-   - Add scope: `https://www.googleapis.com/auth/calendar.events`.
+   - Add scopes:
+     - `https://www.googleapis.com/auth/calendar.events`
+     - `https://www.googleapis.com/auth/calendar.freebusy`
 5. Create **OAuth 2.0 credentials**:
    - APIs & Services → Credentials → Create Credentials → OAuth client ID.
    - Application type: **Web application**.

@@ -7,7 +7,10 @@ import type { StoredTokens } from "./types.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TOKENS_PATH = path.join(__dirname, "..", ".tokens.json");
 
-const SCOPES = ["https://www.googleapis.com/auth/calendar.events"];
+const SCOPES = [
+  "https://www.googleapis.com/auth/calendar.events",
+  "https://www.googleapis.com/auth/calendar.freebusy",
+];
 
 export function getOAuth2Client() {
   const clientId = process.env.GOOGLE_CLIENT_ID;

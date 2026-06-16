@@ -12,6 +12,17 @@ type Tab = "idea" | "preferences";
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+const btnPrimary =
+  "inline-flex items-center justify-center rounded-md bg-neutral-900 px-4 py-2 text-sm text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40";
+
+const btnSecondary =
+  "inline-flex items-center justify-center rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-700 transition hover:border-neutral-400 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40";
+
+const fieldClass =
+  "w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400";
+
+const labelClass = "mb-1.5 block text-xs font-medium uppercase tracking-wide text-neutral-500";
+
 function formatSlot(iso: string, timezone: string): string {
   return new Intl.DateTimeFormat(undefined, {
     timeZone: timezone,
@@ -40,29 +51,27 @@ function AuthBanner({
   }, [onRefresh]);
 
   return (
-    <div
-      className={`rounded-xl border px-4 py-3 flex items-center justify-between gap-4 ${
-        connected
-          ? "border-emerald-800 bg-emerald-950/50"
-          : "border-amber-800 bg-amber-950/50"
-      }`}
-    >
-      <div>
-        <p className="font-medium">
-          {connected ? "Google Calendar connected" : "Google Calendar not connected"}
-        </p>
-        <p className="text-sm text-slate-400 mt-0.5">
-          {connected
-            ? "You're ready to schedule idea sessions."
-            : "Connect your calendar to find open slots and create events."}
-        </p>
+    <div className="flex items-center justify-between gap-4 border-b border-neutral-200 pb-6">
+      <div className="flex items-start gap-3">
+        <span
+          className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+            connected ? "bg-emerald-500" : "bg-neutral-300"
+          }`}
+        />
+        <div>
+          <p className="text-sm font-medium text-neutral-900">
+            {connected ? "Calendar connected" : "Calendar not connected"}
+          </p>
+          <p className="mt-0.5 text-sm text-neutral-500">
+            {connected
+              ? "Ready to schedule."
+              : "Connect Google Calendar to continue."}
+          </p>
+        </div>
       </div>
       {!connected && (
-        <a
-          href="/auth/google"
-          className="shrink-0 rounded-lg bg-white text-slate-900 px-4 py-2 text-sm font-medium hover:bg-slate-100 transition-colors"
-        >
-          Connect Calendar
+        <a href="/auth/google" className={btnPrimary}>
+          Connect
         </a>
       )}
     </div>
@@ -99,7 +108,7 @@ function PreferencesPanel({
     setMessage(null);
     try {
       await onSave(form);
-      setMessage("Preferences saved.");
+      setMessage("Saved.");
     } catch (err) {
       setMessage((err as Error).message);
     } finally {
@@ -108,21 +117,19 @@ function PreferencesPanel({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-8">
       <div>
-        <label className="block text-sm font-medium text-slate-300 mb-2">
-          Preferred days
-        </label>
+        <p className={labelClass}>Preferred days</p>
         <div className="flex flex-wrap gap-2">
           {DAY_LABELS.map((label, i) => (
             <button
               key={label}
               type="button"
               onClick={() => toggleDay(i)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium border transition-colors ${
+              className={`min-w-[3rem] rounded-md px-3 py-1.5 text-sm transition ${
                 form.preferredDays.includes(i)
-                  ? "bg-indigo-600 border-indigo-500 text-white"
-                  : "border-slate-700 text-slate-400 hover:border-slate-500"
+                  ? "bg-neutral-900 text-white"
+                  : "border border-neutral-200 text-neutral-600 hover:border-neutral-400"
               }`}
             >
               {label}
@@ -131,51 +138,51 @@ function PreferencesPanel({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div>
-          <label htmlFor="startTime" className="block text-sm font-medium text-slate-300 mb-1">
-            Start time
+          <label htmlFor="startTime" className={labelClass}>
+            Start
           </label>
           <input
             id="startTime"
             type="time"
             value={form.startTime}
             onChange={(e) => setForm({ ...form, startTime: e.target.value })}
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm"
+            className={fieldClass}
           />
         </div>
         <div>
-          <label htmlFor="endTime" className="block text-sm font-medium text-slate-300 mb-1">
-            End time
+          <label htmlFor="endTime" className={labelClass}>
+            End
           </label>
           <input
             id="endTime"
             type="time"
             value={form.endTime}
             onChange={(e) => setForm({ ...form, endTime: e.target.value })}
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm"
+            className={fieldClass}
           />
         </div>
       </div>
 
       <div>
-        <label htmlFor="sessionMinutes" className="block text-sm font-medium text-slate-300 mb-1">
+        <label htmlFor="sessionMinutes" className={labelClass}>
           Session length
         </label>
         <select
           id="sessionMinutes"
           value={form.sessionMinutes}
           onChange={(e) => setForm({ ...form, sessionMinutes: Number(e.target.value) })}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm"
+          className={fieldClass}
         >
-          <option value={30}>30 minutes</option>
-          <option value={60}>60 minutes</option>
-          <option value={90}>90 minutes</option>
+          <option value={30}>30 min</option>
+          <option value={60}>60 min</option>
+          <option value={90}>90 min</option>
         </select>
       </div>
 
       <div>
-        <label htmlFor="timezone" className="block text-sm font-medium text-slate-300 mb-1">
+        <label htmlFor="timezone" className={labelClass}>
           Timezone
         </label>
         <input
@@ -183,19 +190,16 @@ function PreferencesPanel({
           type="text"
           value={form.timezone}
           onChange={(e) => setForm({ ...form, timezone: e.target.value })}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm"
+          className={fieldClass}
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={saving}
-        className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50 transition-colors"
-      >
-        {saving ? "Saving…" : "Save preferences"}
-      </button>
-
-      {message && <p className="text-sm text-slate-400">{message}</p>}
+      <div className="flex items-center gap-4">
+        <button type="submit" disabled={saving} className={btnPrimary}>
+          {saving ? "Saving…" : "Save"}
+        </button>
+        {message && <p className="text-sm text-neutral-500">{message}</p>}
+      </div>
     </form>
   );
 }
@@ -230,7 +234,7 @@ function IdeaPanel({
       const result = await suggestSlots(title.trim(), notes.trim() || undefined);
       setSlots(result.slots);
       if (result.slots.length === 0) {
-        setError("No open slots found in your preferred times. Try adjusting preferences.");
+        setError("No open slots found. Try adjusting your preferences.");
       }
     } catch (err) {
       setError((err as Error).message);
@@ -265,60 +269,58 @@ function IdeaPanel({
   }
 
   return (
-    <div className="space-y-6">
-      <form onSubmit={handleFindSlots} className="space-y-4">
+    <div className="space-y-8">
+      <form onSubmit={handleFindSlots} className="space-y-5">
         <div>
-          <label htmlFor="title" className="block text-sm font-medium text-slate-300 mb-1">
-            Idea title
+          <label htmlFor="title" className={labelClass}>
+            Idea
           </label>
           <input
             id="title"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Build a habit tracker app"
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm"
+            placeholder="What do you want to work on?"
+            className={fieldClass}
             required
           />
         </div>
 
         <div>
-          <label htmlFor="notes" className="block text-sm font-medium text-slate-300 mb-1">
-            Notes (optional)
+          <label htmlFor="notes" className={labelClass}>
+            Notes
           </label>
           <textarea
             id="notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            placeholder="First steps, links, context…"
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm resize-none"
+            placeholder="Optional context"
+            className={`${fieldClass} resize-none`}
           />
         </div>
 
         <button
           type="submit"
           disabled={!connected || loading || !title.trim()}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50 transition-colors"
+          className={btnPrimary}
         >
-          {loading ? "Finding times…" : "Find times"}
+          {loading ? "Finding…" : "Find times"}
         </button>
       </form>
 
       {error && (
-        <p className="text-sm text-red-400 rounded-lg border border-red-900 bg-red-950/40 px-3 py-2">
-          {error}
-        </p>
+        <p className="text-sm text-red-600">{error}</p>
       )}
 
       {successLink && (
-        <div className="rounded-lg border border-emerald-800 bg-emerald-950/40 px-4 py-3 text-sm">
-          <p className="font-medium text-emerald-300">Event scheduled!</p>
+        <div className="text-sm">
+          <p className="font-medium text-neutral-900">Scheduled.</p>
           <a
             href={successLink}
             target="_blank"
             rel="noreferrer"
-            className="text-indigo-400 hover:text-indigo-300 underline mt-1 inline-block"
+            className="mt-1 inline-block text-neutral-600 underline underline-offset-2 hover:text-neutral-900"
           >
             Open in Google Calendar
           </a>
@@ -326,16 +328,14 @@ function IdeaPanel({
       )}
 
       {slots.length > 0 && (
-        <div className="space-y-3">
-          <p className="text-sm font-medium text-slate-300">Pick a time slot</p>
-          <div className="space-y-2">
+        <div className="space-y-4">
+          <p className={labelClass}>Pick a time</p>
+          <div className="divide-y divide-neutral-200 border border-neutral-200 rounded-md overflow-hidden">
             {slots.map((slot) => (
               <label
                 key={slot.start}
-                className={`flex items-center gap-3 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${
-                  selected?.start === slot.start
-                    ? "border-indigo-500 bg-indigo-950/40"
-                    : "border-slate-800 hover:border-slate-600"
+                className={`flex cursor-pointer items-center gap-3 px-4 py-3 transition ${
+                  selected?.start === slot.start ? "bg-neutral-50" : "bg-white hover:bg-neutral-50"
                 }`}
               >
                 <input
@@ -343,9 +343,9 @@ function IdeaPanel({
                   name="slot"
                   checked={selected?.start === slot.start}
                   onChange={() => setSelected(slot)}
-                  className="accent-indigo-500"
+                  className="accent-neutral-900"
                 />
-                <span className="text-sm">
+                <span className="text-sm text-neutral-800">
                   {formatSlot(slot.start, timezone)} – {formatSlot(slot.end, timezone)}
                 </span>
               </label>
@@ -356,9 +356,9 @@ function IdeaPanel({
             type="button"
             onClick={handleSchedule}
             disabled={!selected || scheduling}
-            className="rounded-lg bg-white text-slate-900 px-4 py-2 text-sm font-medium hover:bg-slate-100 disabled:opacity-50 transition-colors"
+            className={btnSecondary}
           >
-            {scheduling ? "Scheduling…" : "Schedule session"}
+            {scheduling ? "Scheduling…" : "Schedule"}
           </button>
         </div>
       )}
@@ -394,44 +394,40 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
-          <h1 className="text-lg font-semibold tracking-tight">Idea Scheduler</h1>
-          <nav className="flex gap-1">
+      <div className="mx-auto max-w-lg px-6 py-10">
+        <header className="mb-10 flex items-baseline justify-between">
+          <h1 className="text-xl font-semibold tracking-tight text-neutral-900">
+            Idea Scheduler
+          </h1>
+          <nav className="flex gap-4 text-sm">
             {(["idea", "preferences"] as Tab[]).map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
-                className={`rounded-lg px-3 py-1.5 text-sm capitalize transition-colors ${
+                className={`transition ${
                   tab === t
-                    ? "bg-slate-800 text-white"
-                    : "text-slate-400 hover:text-white"
+                    ? "font-medium text-neutral-900"
+                    : "text-neutral-400 hover:text-neutral-600"
                 }`}
               >
-                {t === "idea" ? "New Idea" : "Preferences"}
+                {t === "idea" ? "New" : "Settings"}
               </button>
             ))}
           </nav>
-        </div>
-      </header>
+        </header>
 
-      <main className="max-w-2xl mx-auto px-4 py-8 space-y-8">
-        <AuthBanner connected={connected} onRefresh={refreshAuth} />
+        <main className="space-y-10">
+          <AuthBanner connected={connected} onRefresh={refreshAuth} />
 
-        {tab === "preferences" && prefs && (
-          <section>
-            <h2 className="text-base font-medium mb-4">Time preferences</h2>
+          {tab === "preferences" && prefs && (
             <PreferencesPanel prefs={prefs} onSave={handleSavePreferences} />
-          </section>
-        )}
+          )}
 
-        {tab === "idea" && prefs && (
-          <section>
-            <h2 className="text-base font-medium mb-4">Capture an idea</h2>
+          {tab === "idea" && prefs && (
             <IdeaPanel connected={connected} timezone={prefs.timezone} />
-          </section>
-        )}
-      </main>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

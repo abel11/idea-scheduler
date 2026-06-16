@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
 body {
-  @apply bg-slate-950 text-slate-100 min-h-screen antialiased;
+  @apply bg-white text-neutral-900 min-h-screen antialiased;
+}
+
+input,
+select,
+textarea {
+  @apply outline-none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  @apply ring-2 ring-neutral-900/10 border-neutral-400;
 }

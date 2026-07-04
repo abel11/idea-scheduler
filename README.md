@@ -2,6 +2,10 @@
 
 A local TypeScript web app that connects to your Google Calendar, suggests open time slots based on your preferences, and schedules calendar events when you want to work on an idea.
 
+## Product ideas
+
+- [Navly: AI semantic catalogue search](docs/navly-product-brief.md)
+
 ## Prerequisites
 
 - Node.js 18+

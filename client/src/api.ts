@@ -1,4 +1,11 @@
-import type { AuthStatus, ScheduleResult, TimePreferences, TimeSlot } from "./types";
+import type {
+  AuthStatus,
+  DeclineLogEntry,
+  DeclineRunResult,
+  ScheduleResult,
+  TimePreferences,
+  TimeSlot,
+} from "./types";
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -46,4 +53,12 @@ export function scheduleIdea(
     method: "POST",
     body: JSON.stringify({ title, notes, start, end }),
   });
+}
+
+export function getDeclineLog(): Promise<{ log: DeclineLogEntry[] }> {
+  return request<{ log: DeclineLogEntry[] }>("/api/decline/log");
+}
+
+export function runAutoDecline(): Promise<DeclineRunResult> {
+  return request<DeclineRunResult>("/api/decline/run", { method: "POST" });
 }

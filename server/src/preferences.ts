@@ -16,6 +16,10 @@ function getDefaultPreferences(): TimePreferences {
     sessionMinutes: 60,
     lookaheadDays: 7,
     maxSuggestions: 5,
+    autoDeclineEnabled: false,
+    autoDeclineProtectPreferredHours: false,
+    autoDeclineMessage:
+      "Declined automatically — this conflicts with protected focus time (Idea Scheduler).",
   };
 }
 

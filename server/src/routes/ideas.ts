@@ -1,4 +1,5 @@
 import { Router, type NextFunction, type Request, type Response } from "express";
+import { runAutoDecline } from "../decline.js";
 import { isAuthenticated } from "../google.js";
 import { getPreferences } from "../preferences.js";
 import { createCalendarEvent, findAvailableSlots } from "../slots.js";
@@ -45,6 +46,16 @@ router.post("/schedule", requireAuth, async (req, res) => {
     }
 
     const result = await createCalendarEvent(title.trim(), notes, start, end);
+
+    const prefs = await getPreferences();
+    if (prefs.autoDeclineEnabled) {
+      try {
+        await runAutoDecline();
+      } catch (err) {
+        console.error("Post-schedule auto-decline failed:", (err as Error).message);
+      }
+    }
+
     res.json(result);
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });

@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   getAuthStatus,
+  getDeclineLog,
   getPreferences,
+  runAutoDecline,
   savePreferences,
   scheduleIdea,
   suggestSlots,
 } from "./api";
-import type { TimePreferences, TimeSlot } from "./types";
+import type { DeclineLogEntry, TimePreferences, TimeSlot } from "./types";
 
 type Tab = "idea" | "preferences";
 
@@ -80,18 +82,33 @@ function AuthBanner({
 
 function PreferencesPanel({
   prefs,
+  connected,
   onSave,
 }: {
   prefs: TimePreferences;
+  connected: boolean;
   onSave: (p: Partial<TimePreferences>) => Promise<void>;
 }) {
   const [form, setForm] = useState(prefs);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [runningDecline, setRunningDecline] = useState(false);
+  const [declineMessage, setDeclineMessage] = useState<string | null>(null);
+  const [declineLog, setDeclineLog] = useState<DeclineLogEntry[]>([]);
 
   useEffect(() => {
     setForm(prefs);
   }, [prefs]);
+
+  useEffect(() => {
+    if (!connected) {
+      setDeclineLog([]);
+      return;
+    }
+    getDeclineLog()
+      .then((res) => setDeclineLog(res.log))
+      .catch(() => setDeclineLog([]));
+  }, [connected]);
 
   function toggleDay(day: number) {
     setForm((prev) => {
@@ -113,6 +130,21 @@ function PreferencesPanel({
       setMessage((err as Error).message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleRunDecline() {
+    setRunningDecline(true);
+    setDeclineMessage(null);
+    try {
+      const result = await runAutoDecline();
+      setDeclineMessage(result.message);
+      const log = await getDeclineLog();
+      setDeclineLog(log.log);
+    } catch (err) {
+      setDeclineMessage((err as Error).message);
+    } finally {
+      setRunningDecline(false);
     }
   }
 
@@ -193,6 +225,89 @@ function PreferencesPanel({
           className={fieldClass}
         />
       </div>
+
+      <section className="space-y-5 border-t border-neutral-200 pt-8">
+        <div>
+          <h2 className="text-sm font-medium text-neutral-900">Automated decline</h2>
+          <p className="mt-1 text-sm text-neutral-500">
+            While the server is running, decline pending invites that conflict with protected time.
+          </p>
+        </div>
+
+        <label className="flex items-start gap-3 text-sm text-neutral-800">
+          <input
+            type="checkbox"
+            checked={form.autoDeclineEnabled}
+            onChange={(e) => setForm({ ...form, autoDeclineEnabled: e.target.checked })}
+            className="mt-0.5 accent-neutral-900"
+          />
+          <span>
+            Enable auto-decline
+            <span className="mt-0.5 block text-neutral-500">
+              Protects scheduled idea sessions. Checks about every 5 minutes.
+            </span>
+          </span>
+        </label>
+
+        <label className="flex items-start gap-3 text-sm text-neutral-800">
+          <input
+            type="checkbox"
+            checked={form.autoDeclineProtectPreferredHours}
+            onChange={(e) =>
+              setForm({ ...form, autoDeclineProtectPreferredHours: e.target.checked })
+            }
+            className="mt-0.5 accent-neutral-900"
+          />
+          <span>
+            Also protect preferred hours
+            <span className="mt-0.5 block text-neutral-500">
+              Decline invites that fall inside your preferred days and hours above.
+            </span>
+          </span>
+        </label>
+
+        <div>
+          <label htmlFor="autoDeclineMessage" className={labelClass}>
+            Decline message
+          </label>
+          <textarea
+            id="autoDeclineMessage"
+            value={form.autoDeclineMessage}
+            onChange={(e) => setForm({ ...form, autoDeclineMessage: e.target.value })}
+            rows={3}
+            className={`${fieldClass} resize-none`}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleRunDecline}
+            disabled={!connected || runningDecline}
+            className={btnSecondary}
+          >
+            {runningDecline ? "Checking…" : "Run now"}
+          </button>
+          {declineMessage && <p className="text-sm text-neutral-500">{declineMessage}</p>}
+        </div>
+
+        {declineLog.length > 0 && (
+          <div className="space-y-3">
+            <p className={labelClass}>Recent declines</p>
+            <ul className="divide-y divide-neutral-200 overflow-hidden rounded-md border border-neutral-200">
+              {declineLog.slice(0, 8).map((entry) => (
+                <li key={`${entry.eventId}-${entry.declinedAt}`} className="px-4 py-3 text-sm">
+                  <p className="font-medium text-neutral-900">{entry.summary}</p>
+                  <p className="mt-0.5 text-neutral-500">
+                    {formatSlot(entry.start, form.timezone)} · declined{" "}
+                    {formatSlot(entry.declinedAt, form.timezone)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
 
       <div className="flex items-center gap-4">
         <button type="submit" disabled={saving} className={btnPrimary}>
@@ -420,7 +535,11 @@ export default function App() {
           <AuthBanner connected={connected} onRefresh={refreshAuth} />
 
           {tab === "preferences" && prefs && (
-            <PreferencesPanel prefs={prefs} onSave={handleSavePreferences} />
+            <PreferencesPanel
+              prefs={prefs}
+              connected={connected}
+              onSave={handleSavePreferences}
+            />
           )}
 
           {tab === "idea" && prefs && (

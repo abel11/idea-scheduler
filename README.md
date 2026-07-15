@@ -1,6 +1,6 @@
 # Idea Scheduler
 
-A local TypeScript web app that connects to your Google Calendar, suggests open time slots based on your preferences, and schedules calendar events when you want to work on an idea.
+A local TypeScript web app that connects to your Google Calendar, suggests open time slots based on your preferences, and schedules calendar events when you want to work on an idea. Optionally auto-declines meeting invites that conflict with protected focus time.
 
 ## Prerequisites
 
@@ -65,6 +65,7 @@ This runs the Express backend on `http://localhost:3001` and the Vite frontend o
 2. Click **Connect Calendar** and complete Google OAuth.
 3. Go to **Preferences** and set your preferred days, hours, and session length.
 4. On **New Idea**, enter an idea title, click **Find times**, pick a slot, and click **Schedule session**.
+5. (Optional) In **Settings**, turn on **Automated decline** so pending invites that conflict with idea sessions (and optionally your preferred hours) are declined while the server is running.
 
 Your refresh token is stored locally in `server/.tokens.json` (gitignored). You should stay connected across restarts.
 
@@ -78,6 +79,21 @@ Your refresh token is stored locally in `server/.tokens.json` (gitignored). You 
 | GET/PUT | `/api/preferences` | Read/update time preferences |
 | POST | `/api/ideas/suggest-slots` | Suggest open calendar slots |
 | POST | `/api/ideas/schedule` | Create a calendar event |
+| POST | `/api/decline/run` | Run auto-decline once (works even if the toggle is off) |
+| GET | `/api/decline/log` | Recent auto-declined invites |
+
+## Automated decline
+
+When enabled in Settings:
+
+1. The server polls about every 5 minutes (and also right after you schedule an idea session).
+2. It finds pending invites (`needsAction`) in your lookahead window.
+3. It declines invites that overlap protected time:
+   - Always: events titled `Work on idea: …` created by this app
+   - Optionally: your preferred days/hours
+4. Declines include your configured RSVP comment and are logged under `server/data/decline-log.json`.
+
+**Note:** Auto-decline only runs while this local server is up. Use **Run now** in Settings to check immediately.
 
 ## Troubleshooting
 
